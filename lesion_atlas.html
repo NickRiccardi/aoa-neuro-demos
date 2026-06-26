@@ -13,7 +13,8 @@
   button { padding:6px 10px; border:0; border-radius:6px; background:#2d6cdf; color:#fff; cursor:pointer; font-size:13px; }
   button.off { background:#444; }
   #readout { font-family:ui-monospace, monospace; font-size:13px; color:#9fd; padding:7px 12px; min-height:18px; background:#101010; }
-  canvas { width:100vw; height:calc(100vh - 150px); display:block; background:#000; }
+  canvas { display:block; margin:0 auto; background:#000;
+           height:calc(100vh - 160px); width:calc(100vh - 160px); max-width:96vw; }
   .hint { color:#fa6; font-size:12px; }
   .priv { color:#7ec9a3; }
 </style>
@@ -67,7 +68,7 @@ try {
   const jhu = await labelMap(JHU_LABELS);
   const art = await labelMap(ART_LABELS);
 
-  const nv = new Niivue({ backColor:[0.05,0.05,0.05,1], show3Dcrosshair:true, multiplanarLayout:2, multiplanarForceRender:true });
+  const nv = new Niivue({ backColor:[0.05,0.05,0.05,1], show3Dcrosshair:true });
   nv.attachToCanvas(document.getElementById("gl"));
   await nv.loadVolumes(LAYERS);
   readout.textContent = "loaded ✓ — click anywhere in the brain";
