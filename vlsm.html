@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VLSM before / after volume control — ARC</title>
+<style>
+  body { margin:0; font-family:system-ui, sans-serif; background:#0e0e0e; color:#eee; }
+  header { padding:10px 14px; background:#181818; }
+  h1 { font-size:17px; margin:0 0 3px; }
+  .sub { font-size:13px; color:#9cd; max-width:1100px; }
+  #bar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:6px 10px; background:#141414; }
+  button { padding:6px 10px; border:0; border-radius:6px; background:#2d6cdf; color:#fff; cursor:pointer; font-size:13px; }
+  button.off { background:#444; }
+  #readout { font-family:ui-monospace, monospace; font-size:13px; color:#9fd; padding:7px 12px; min-height:18px; background:#101010; }
+  canvas { width:100vw; height:calc(100vh - 150px); display:block; background:#000; }
+  .hint { color:#fa6; font-size:12px; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Lesion–symptom mapping: why you control for lesion size &nbsp;·&nbsp; ARC, N=226</h1>
+    <div class="sub">Where does damage predict worse aphasia (WAB-AQ)? Toggle the raw map against the same analysis after controlling for total lesion volume — and watch the broad, volume-driven map collapse.</div>
+  </header>
+  <div id="bar">
+    <button id="bRaw">Raw map</button>
+    <button id="bCtrl" class="off">Volume-controlled</button>
+    <span class="hint">warmer = stronger association (all t are negative: more damage → lower score) · click for coordinates</span>
+  </div>
+  <div id="readout">loading…</div>
+  <canvas id="gl"></canvas>
+
+<script type="module">
+import { Niivue } from "https://esm.sh/@niivue/niivue@0.69.0";
+
+/* ───────────── THE ONLY PART YOU EDIT ─────────────
+   cal_min / cal_max set the threshold window on |t|. The t-values here are
+   all negative (damage → lower score), so colormapNegative does the drawing.
+   colormap options: warm, hot, red, winter, cool …  */
+const T1   = { url: "3_visualize_niivue/1_background_T1_MNI.nii.gz", colormap: "gray" };
+const RAW  = { url: "4_analyze_vlsm/vlsm_uncontrolled.nii.gz",       colormap: "warm", colormapNegative: "warm", cal_min: 2, cal_max: 8, opacity: 0.9 };
+const CTRL = { url: "4_analyze_vlsm/vlsm_volume_controlled.nii.gz",  colormap: "warm", colormapNegative: "warm", cal_min: 2, cal_max: 8, opacity: 0.9 };
+/* ─────────────────────────────────────────────────── */
+
+const readout = document.getElementById("readout");
+try {
+  const nv = new Niivue({ backColor:[0.05,0.05,0.05,1], show3Dcrosshair:true, isColorbar:true });
+  nv.attachToCanvas(document.getElementById("gl"));
+  await nv.loadVolumes([T1, RAW, CTRL]);   // index 1 = raw, 2 = volume-controlled
+  nv.setOpacity(2, 0);                      // start on the raw map
+  readout.textContent = "loaded ✓ — RAW map shown · toggle to watch it shrink after controlling for volume";
+  nv.onLocationChange = (d) => readout.textContent = d.string || "";
+
+  // raw vs controlled are mutually exclusive — a clean before/after reveal
+  const bRaw = document.getElementById("bRaw"), bCtrl = document.getElementById("bCtrl");
+  const show = (rawOn) => {
+    nv.setOpacity(1, rawOn ? 0.9 : 0);
+    nv.setOpacity(2, rawOn ? 0 : 0.9);
+    bRaw.classList.toggle("off", !rawOn);
+    bCtrl.classList.toggle("off", rawOn);
+  };
+  bRaw.onclick  = () => show(true);
+  bCtrl.onclick = () => show(false);
+} catch (err) {
+  readout.textContent = "ERROR: " + err.message + " — serve over http (python3 -m http.server), Chrome/Edge/Firefox.";
+  console.error(err);
+}
+</script>
+</body>
+</html>

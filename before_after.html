@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Preprocessing before / after — sub-M2304</title>
+<style>
+  body { margin:0; font-family:system-ui, sans-serif; background:#0e0e0e; color:#eee; }
+  header { padding:10px 14px; background:#181818; }
+  h1 { font-size:17px; margin:0 0 3px; }
+  .sub { font-size:13px; color:#9cd; max-width:1100px; }
+  .row { display:flex; gap:8px; padding:8px; }
+  .pane { flex:1; display:flex; flex-direction:column; }
+  .lab { font-size:13px; font-weight:600; padding:5px 8px; text-align:center; border-radius:6px 6px 0 0; }
+  .raw  { color:#fbb; background:#241414; }
+  .done { color:#bfb; background:#142414; }
+  canvas { width:100%; height:78vh; display:block; background:#000; border-radius:0 0 6px 6px; }
+  footer { font-size:12px; color:#8a8a8a; padding:6px 14px; }
+  .priv { color:#7ec9a3; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Preprocessing, before → after &nbsp;·&nbsp; one ARC subject (sub-M2304)</h1>
+    <div class="sub">Left: the scan straight off the scanner. Right: after <b>SYNcro</b> — a clean image synthesized, skull stripped, and warped onto a standard brain, with the hand-traced lesion carried along into standard space. <span class="priv">Nothing was uploaded — this renders in your browser.</span></div>
+  </header>
+  <div class="row">
+    <div class="pane"><div class="lab raw">RAW &nbsp;—&nbsp; native space, skull on</div><canvas id="left"></canvas></div>
+    <div class="pane"><div class="lab done">HEALED &nbsp;—&nbsp; MNI space, skull stripped</div><canvas id="right"></canvas></div>
+  </div>
+  <footer><span id="status"></span> &nbsp; NiiVue 0.69.0 · scroll to move through slices, drag to rotate the 3D view.</footer>
+
+<script type="module">
+import { Niivue } from "https://esm.sh/@niivue/niivue@0.69.0";
+
+/* ───────────── THE ONLY PART YOU EDIT ─────────────
+   Each viewer is just a list of layers: a file + a colour.
+   Add a layer by adding a line. Recolour by changing one word.
+   colormap options: gray, red, blue, green, hot, warm, cool, winter …  */
+const RAW = [
+  { url: "1_preprocess_syncro_INPUT/sub-M2304_T2w_native.nii.gz",    colormap: "gray" },
+  { url: "1_preprocess_syncro_INPUT/sub-M2304_lesion_native.nii.gz", colormap: "red", opacity: 0.5 },
+];
+const HEALED = [
+  { url: "2_preprocess_syncro_OUTPUT/sub-M2304_T1_healed_MNI.nii.gz", colormap: "gray" },
+  { url: "2_preprocess_syncro_OUTPUT/sub-M2304_lesion_MNI.nii.gz",    colormap: "red", opacity: 0.5 },
+];
+/* ─────────────────────────────────────────────────── */
+
+try {
+  const opts = { backColor: [0.05,0.05,0.05,1], show3Dcrosshair: true };
+  const left  = new Niivue(opts); left.attachToCanvas(document.getElementById("left"));
+  const right = new Niivue(opts); right.attachToCanvas(document.getElementById("right"));
+  await left.loadVolumes(RAW);
+  await right.loadVolumes(HEALED);
+} catch (err) {
+  document.getElementById("status").textContent =
+    "ERROR: " + err.message + " — serve this folder over http (python3 -m http.server) and use Chrome/Edge/Firefox.";
+  console.error(err);
+}
+</script>
+</body>
+</html>

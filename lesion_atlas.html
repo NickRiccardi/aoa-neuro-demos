@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Lesion + atlas lookup — sub-M2304</title>
+<style>
+  body { margin:0; font-family:system-ui, sans-serif; background:#0e0e0e; color:#eee; }
+  header { padding:10px 14px; background:#181818; }
+  h1 { font-size:17px; margin:0 0 3px; }
+  .sub { font-size:13px; color:#9cd; max-width:1100px; }
+  #bar { display:flex; gap:6px; flex-wrap:wrap; align-items:center; padding:6px 10px; background:#141414; }
+  button { padding:6px 10px; border:0; border-radius:6px; background:#2d6cdf; color:#fff; cursor:pointer; font-size:13px; }
+  button.off { background:#444; }
+  #readout { font-family:ui-monospace, monospace; font-size:13px; color:#9fd; padding:7px 12px; min-height:18px; background:#101010; }
+  canvas { width:100vw; height:calc(100vh - 150px); display:block; background:#000; }
+  .hint { color:#fa6; font-size:12px; }
+  .priv { color:#7ec9a3; }
+</style>
+</head>
+<body>
+  <header>
+    <h1>Click the brain → what's damaged, and where &nbsp;·&nbsp; sub-M2304</h1>
+    <div class="sub">The lesion on a standard brain. Click anywhere — the bar below names the white-matter tract (JHU) and the arterial territory at that point. <span class="priv">Nothing uploaded; runs in your browser.</span></div>
+  </header>
+  <div id="bar">
+    <button id="bLesion">Lesion</button>
+    <button id="bJHU" class="off">JHU tract atlas</button>
+    <button id="bArt" class="off">Arterial atlas</button>
+    <span class="hint">← toggle overlays · click in the image for the readout below</span>
+  </div>
+  <div id="readout">loading…</div>
+  <canvas id="gl"></canvas>
+
+<script type="module">
+import { Niivue } from "https://esm.sh/@niivue/niivue@0.69.0";
+
+/* ───────────── THE ONLY PART YOU EDIT ─────────────
+   Layers (file + colour) drawn bottom → top. The atlases load hidden
+   (opacity 0) but are still read on click, so the readout always works.
+   colormap options: gray, red, hot, warm, actc, cool …  */
+const LAYERS = [
+  { url: "3_visualize_niivue/1_background_T1_MNI.nii.gz", colormap: "gray" },               // 0 background
+  { url: "3_visualize_niivue/2_lesion_sub-M2304.nii.gz",  colormap: "red",  opacity: 0.6 }, // 1 lesion
+  { url: "3_visualize_niivue/4_atlas_JHU.nii.gz",         colormap: "actc", opacity: 0 },   // 2 tract atlas
+  { url: "3_visualize_niivue/5_atlas_arterial.nii.gz",    colormap: "actc", opacity: 0 },   // 3 artery atlas
+];
+const JHU_LABELS = "3_visualize_niivue/4_atlas_JHU_labels.txt";
+const ART_LABELS = "3_visualize_niivue/5_atlas_arterial_labels.txt";
+/* ─────────────────────────────────────────────────── */
+
+// turn an "index|abbrev|full name|..." file into { index: "full name" }
+async function labelMap(url) {
+  const map = {};
+  try {
+    const t = await (await fetch(url)).text();
+    for (const ln of t.trim().split("\n")) {
+      const f = ln.split("|");
+      if (f.length >= 3) map[parseInt(f[0])] = f[2];
+    }
+  } catch (e) { /* labels are optional — readout still shows coordinates */ }
+  return map;
+}
+
+const readout = document.getElementById("readout");
+try {
+  const jhu = await labelMap(JHU_LABELS);
+  const art = await labelMap(ART_LABELS);
+
+  const nv = new Niivue({ backColor:[0.05,0.05,0.05,1], show3Dcrosshair:true });
+  nv.attachToCanvas(document.getElementById("gl"));
+  await nv.loadVolumes(LAYERS);
+  readout.textContent = "loaded ✓ — click anywhere in the brain";
+
+  // pull an atlas integer at the crosshair out of the onLocationChange payload
+  const atVal = (d, i) => {
+    const v = d.values && d.values[i];
+    const n = (v && typeof v === "object") ? v.value : v;
+    return Math.round(Number(n) || 0);
+  };
+  nv.onLocationChange = (d) => {
+    const parts = [ d.string || "" ];
+    parts.push(atVal(d,1) > 0 ? "● inside lesion" : "○ outside lesion");
+    const j = atVal(d,2), a = atVal(d,3);
+    parts.push("JHU: "    + (j ? (jhu[j] || "#"+j) : "—"));
+    parts.push("Artery: " + (a ? (art[a] || "#"+a) : "—"));
+    readout.textContent = parts.join("     |     ");
+  };
+
+  // overlay show/hide toggles
+  const toggle = (i, btn, on) => {
+    nv.setOpacity(i, btn.classList.contains("off") ? on : 0);
+    btn.classList.toggle("off");
+  };
+  document.getElementById("bLesion").onclick = (e) => toggle(1, e.currentTarget, 0.6);
+  document.getElementById("bJHU").onclick    = (e) => toggle(2, e.currentTarget, 0.5);
+  document.getElementById("bArt").onclick    = (e) => toggle(3, e.currentTarget, 0.5);
+} catch (err) {
+  readout.textContent = "ERROR: " + err.message + " — serve over http (python3 -m http.server), Chrome/Edge/Firefox.";
+  console.error(err);
+}
+</script>
+</body>
+</html>
