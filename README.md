@@ -91,8 +91,10 @@ hand instead, all share one MNI grid (157×189×156), so they register on top of
 5. `5_atlas_arterial.nii.gz` (+ `5_atlas_arterial_labels.txt`) — arterial-territory atlas (MCA/ACA/PCA…).
 
 ## 4 · VLSM  (pre-computed — for showing, not live)
-- `vlsm_uncontrolled.nii.gz` — BEFORE (damage anywhere looks bad; volume-driven).
-- `vlsm_volume_controlled.nii.gz` — AFTER controlling for lesion volume.
+- `vlsm_uncontrolled.nii.gz` — BEFORE (damage anywhere looks bad; volume-driven). Signed t (all negative).
+- `vlsm_volume_controlled.nii.gz` — AFTER controlling for lesion volume. Signed t.
+- `vlsm_*_mag.nii.gz` — |t| magnitude versions; what `vlsm.html` displays so the colorbar is a single
+  unambiguous "warmer = stronger" scale (the signed maps are all-negative, which forces two colorbars).
 - `vlsm_barebones.py` — the ~100-line script (shareable). Full 226-lesion inputs + `participants.tsv`
   live in `../data/sample_pack/` (not copied here — too bulky).
 
