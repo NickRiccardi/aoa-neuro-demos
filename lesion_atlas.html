@@ -67,7 +67,7 @@ try {
   const jhu = await labelMap(JHU_LABELS);
   const art = await labelMap(ART_LABELS);
 
-  const nv = new Niivue({ backColor:[0.05,0.05,0.05,1], show3Dcrosshair:true });
+  const nv = new Niivue({ backColor:[0.05,0.05,0.05,1], show3Dcrosshair:true, multiplanarLayout:2, multiplanarForceRender:true });
   nv.attachToCanvas(document.getElementById("gl"));
   await nv.loadVolumes(LAYERS);
   readout.textContent = "loaded ✓ — click anywhere in the brain";

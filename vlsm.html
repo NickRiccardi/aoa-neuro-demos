@@ -37,14 +37,14 @@ import { Niivue } from "https://esm.sh/@niivue/niivue@0.69.0";
    cal_min / cal_max set the threshold window on |t|. The t-values here are
    all negative (damage → lower score), so colormapNegative does the drawing.
    colormap options: warm, hot, red, winter, cool …  */
-const T1   = { url: "3_visualize_niivue/1_background_T1_MNI.nii.gz", colormap: "gray" };
-const RAW  = { url: "4_analyze_vlsm/vlsm_uncontrolled.nii.gz",       colormap: "warm", colormapNegative: "warm", cal_min: 2, cal_max: 8, opacity: 0.9 };
-const CTRL = { url: "4_analyze_vlsm/vlsm_volume_controlled.nii.gz",  colormap: "warm", colormapNegative: "warm", cal_min: 2, cal_max: 8, opacity: 0.9 };
+const T1   = { url: "3_visualize_niivue/1_background_T1_MNI.nii.gz", colormap: "gray", colorbarVisible: false };
+const RAW  = { url: "4_analyze_vlsm/vlsm_uncontrolled.nii.gz",       colormap: "warm", colormapNegative: "warm", cal_min: 2, cal_max: 8, opacity: 0.9, colorbarVisible: true };
+const CTRL = { url: "4_analyze_vlsm/vlsm_volume_controlled.nii.gz",  colormap: "warm", colormapNegative: "warm", cal_min: 2, cal_max: 8, opacity: 0.9, colorbarVisible: false };
 /* ─────────────────────────────────────────────────── */
 
 const readout = document.getElementById("readout");
 try {
-  const nv = new Niivue({ backColor:[0.05,0.05,0.05,1], show3Dcrosshair:true, isColorbar:true });
+  const nv = new Niivue({ backColor:[0.05,0.05,0.05,1], show3Dcrosshair:true, isColorbar:true, multiplanarLayout:2, multiplanarForceRender:true });
   nv.attachToCanvas(document.getElementById("gl"));
   await nv.loadVolumes([T1, RAW, CTRL]);   // index 1 = raw, 2 = volume-controlled
   nv.setOpacity(2, 0);                      // start on the raw map
@@ -56,6 +56,9 @@ try {
   const show = (rawOn) => {
     nv.setOpacity(1, rawOn ? 0.9 : 0);
     nv.setOpacity(2, rawOn ? 0 : 0.9);
+    nv.volumes[1].colorbarVisible = rawOn;    // only the visible map keeps its colorbar
+    nv.volumes[2].colorbarVisible = !rawOn;
+    nv.updateGLVolume();
     bRaw.classList.toggle("off", !rawOn);
     bCtrl.classList.toggle("off", rawOn);
   };
