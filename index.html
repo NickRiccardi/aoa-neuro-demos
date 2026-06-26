@@ -16,6 +16,10 @@
   .cd { font-size:13px; color:#aab; margin-top:3px; line-height:1.45; }
   .foot { font-size:12px; color:#7c9; margin-top:24px; line-height:1.5; }
   .muted { color:#777; }
+  h2.sec { font-size:14px; color:#9cd; margin:30px 0 8px; font-weight:600; letter-spacing:.3px; }
+  .links a { display:block; color:#cfe3ff; text-decoration:none; font-size:14px; padding:9px 12px;
+             border-radius:8px; background:#161d26; border:1px solid #232c38; margin:7px 0; transition:background .12s; }
+  .links a:hover { background:#202b3a; }
 </style>
 </head>
 <body>
@@ -41,6 +45,13 @@
       <div class="cd">Where does damage predict worse aphasia? Toggle the raw map against the same analysis
         controlled for lesion size, and watch the volume confound collapse it.</div>
     </a>
+
+    <h2 class="sec">Get started with your own data</h2>
+    <div class="links">
+      <a href="https://niivue.github.io/niivue-dcm2niix/" target="_blank" rel="noopener">Convert DICOM → NIfTI in the browser <span class="muted">· dcm2niix-WASM — drag a folder in, save the NIfTI, nothing installed</span></a>
+      <a href="https://github.com/rordenlab/MRIcroGL" target="_blank" rel="noopener">MRIcroGL <span class="muted">· free desktop viewer with a DICOM→NIfTI import button (bundles dcm2niix)</span></a>
+      <a href="https://openneuro.org/datasets/ds004884" target="_blank" rel="noopener">ARC — a free starter dataset <span class="muted">· 230 stroke/aphasia subjects with expert lesion masks, CC0 — a "toy" set for building pipelines</span></a>
+    </div>
 
     <p class="foot">Built for an Academy of Aphasia workshop on free, in-browser neuroimaging tools.
       <span class="muted">Best in Chrome / Edge / Firefox (not Safari). Each page is ~40 lines of code — view source to see how little it takes.</span></p>
